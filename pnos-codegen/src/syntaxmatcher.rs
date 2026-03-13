@@ -4,7 +4,6 @@ pub fn match_next(builder: &mut BuilderWrapper, block: &pnos_ast::Block) {
     let mut is_returned = false;
     let pnos_ast::Block::Declare(syntaxs) = block;
     for rule in syntaxs {
-        println!("rule {:?}", rule);
         if is_returned {
             builder.builder.ins().return_(&[]);
         }

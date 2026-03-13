@@ -1,9 +1,8 @@
-use crate::{assign::assign_match, function::BuilderWrapper, variable::AstTypes};
+use crate::{assign::assign_match, function::BuilderWrapper};
 use cranelift_codegen::ir::{InstBuilder, Value};
 use cranelift_frontend::FunctionBuilder;
 pub fn match_calc(data: pnos_ast::AllowAsign, builder: &mut BuilderWrapper) -> Value {
     // let pnos_ast::CalculateAst::ExprBinary { op, left, right } = data;
-    println!("---------calcAst-------\n{:?}", data);
     // let mut two_values_found = (false, false);
     let mut two_values_value: (Option<Value>, Option<Value>) = (None, None);
     // let mut third_value: Option<Value> = None;
@@ -44,6 +43,5 @@ fn cranlift_calc(
         pnos_ast::Oprators::Div => builder.ins().sdiv(values.0, values.1),
         pnos_ast::Oprators::Mul => builder.ins().imul(values.0, values.1),
     };
-    println!("{:?}", result);
     result
 }

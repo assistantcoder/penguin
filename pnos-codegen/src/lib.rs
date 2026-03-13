@@ -8,7 +8,7 @@ mod helper;
 mod syntaxmatcher;
 mod variable;
 use block::make_block;
-use cranelift_codegen::{Context, ir};
+use cranelift_codegen::Context;
 use cranelift_module::{FuncId, Module};
 use function::{BuilderWrapper, MakeNewFunction};
 use helper::AotCompiler;

@@ -1,4 +1,4 @@
-use clap::{Parser, Subcommand, builder};
+use clap::{Parser, Subcommand};
 mod collector;
 #[derive(Parser, Debug)]
 struct Cli {

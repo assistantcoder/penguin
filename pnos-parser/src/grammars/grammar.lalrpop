@@ -22,15 +22,14 @@ Block: Block = {
     <SyntaxDefiner*> => Block::Declare(<>)
 }
 SyntaxDefiner: SyntaxDefiner = {
-    <Var> => SyntaxDefiner::Variable(<>),
-    <Return> => SyntaxDefiner::ReturnKeyword(<>)
-}
+    <Var> ";" => SyntaxDefiner::Variable(<>),
+    <Return> ";"  => SyntaxDefiner::ReturnKeyword(<>),}
 //=========variable module===============
 AllowAsign: AllowAsign = {
     <Calc> => <>,
 }
 Var: Variable = {
-    <t:Types> <n:IDEN> "=" <a:AllowAsign> ";" => Variable::Declare(n.to_string(),t,a),
+    <t:Types> <n:IDEN> "=" <a:AllowAsign> => Variable::Declare(n.to_string(),t,a),
 }
 
 Types: TypesKind = {
@@ -86,8 +85,8 @@ Function: Function = {
         }}
 }
 Return: AllowAsign = {
-    "return" <AllowAsign> ";" => <>,
-    "return" ";" => AllowAsign::None
+    "return" <AllowAsign> => <>,
+    "return" => AllowAsign::None
 }
 Parametrs: (String,TypesKind) = {
     <i:IDEN> ":" <t:Types> => (i.to_string(),t)
