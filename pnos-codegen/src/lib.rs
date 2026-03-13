@@ -7,7 +7,7 @@ mod helper;
 mod syntaxmatcher;
 mod variable;
 use block::make_block;
-use cranelift_codegen::Context;
+use cranelift_codegen::{Context, FinalizedRelocTarget::Func};
 use cranelift_module::Module;
 use function::{BuilderWrapper, MakeNewFunction};
 use helper::AotCompiler;
@@ -17,11 +17,19 @@ fn exec(ast: pnos_ast::Void) -> AotCompiler {
     match ast {
         pnos_ast::Void::Function(v) => {
             for function in v {
-                let func = function.new(module);
-                let mut ctx = Context::for_function(func.1.clone());
+                let mut func = MakeNewFunction::new(module, &function);
+                let pnos_ast::Function::Declare {
+                    name: _,
+                    parametrs: _,
+                    return_type: _,
+                    block,
+                    is_public: _,
+                } = function;
+                func.fill(block);
+                let mut ctx = Context::for_function(func.func.clone());
                 println!("----------ir--------------");
-                println!("{:?}", func.1);
-                module.define_function(func.0, &mut ctx).unwrap();
+                println!("{:?}", func.func);
+                module.define_function(func.func_id, &mut ctx).unwrap();
                 module.clear_context(&mut ctx);
             }
         }
