@@ -14,7 +14,7 @@ use cranelift_codegen::ir::{InstBuilder, Value};
 pub fn assign_match(data: &pnos_ast::AllowAsign, builder: &mut BuilderWrapper) -> Value {
     match data {
         pnos_ast::AllowAsign::Variable(v) => {
-            let var = builder.var.get(v.as_str()).unwrap();
+            let var = builder.var.var.get(v.as_str()).unwrap();
             builder.builder.use_var(var.1)
         }
         pnos_ast::AllowAsign::CalcAst { .. } => crate::calc::match_calc(data.clone(), builder),

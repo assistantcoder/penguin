@@ -8,7 +8,7 @@ mod helper;
 mod syntaxmatcher;
 mod variable;
 use block::make_block;
-use cranelift_codegen::Context;
+use cranelift_codegen::{Context, ir};
 use cranelift_module::{FuncId, Module};
 use function::{BuilderWrapper, MakeNewFunction};
 use helper::AotCompiler;
@@ -18,12 +18,13 @@ pub struct FunctionList {
 pub struct FunctionRefs {
     list: HashMap<String, cranelift_codegen::ir::FuncRef>,
 }
-fn exec(ast: pnos_ast::Void) -> AotCompiler {
+fn exec(ast: pnos_ast::Void) -> (AotCompiler, String) {
     let mut compiler = AotCompiler::new().unwrap();
     let module = &mut compiler.module;
     let mut fn_list = FunctionList {
         list: HashMap::new(),
     };
+    let mut ir = String::new();
     match ast {
         pnos_ast::Void::Function(v) => {
             let functions = v
@@ -44,8 +45,7 @@ fn exec(ast: pnos_ast::Void) -> AotCompiler {
             for mut fill_func in functions {
                 fill_func.1.fill(module, fill_func.0, &fn_list);
                 let mut ctx = Context::for_function(fill_func.1.func.clone());
-                println!("----------ir--------------");
-                println!("{:?}", fill_func.1.func);
+                ir.push_str(format!("{:#?}", fill_func.1.func).as_str());
                 module
                     .define_function(fill_func.1.func_id, &mut ctx)
                     .unwrap();
@@ -53,11 +53,13 @@ fn exec(ast: pnos_ast::Void) -> AotCompiler {
             }
         }
     }
-    compiler
+    (compiler, ir)
 }
-pub fn codegen(ast: pnos_ast::Void) {
-    println!("{:?}", &ast);
+pub fn codegen(ast: pnos_ast::Void, ir_emit: bool) {
     let compiler = exec(ast);
-    compiler.write("main.o").unwrap();
+    if ir_emit {
+        println!("----------ir----------\n{}", compiler.1);
+    }
+    compiler.0.write("main.o").unwrap();
     println!("✓ main.o created");
 }

@@ -1,5 +1,6 @@
 int main() {
 	bool is_working = true;
+	bool new_status = is_working;
 	return rand();
 }
 int rand(){

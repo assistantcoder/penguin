@@ -42,18 +42,6 @@ impl VariablesLeader {
             index: 0,
         }
     }
-    pub fn new(&mut self, name: String, value: pnos_ast::Types, builder: &mut FunctionBuilder) {
-        let var = Variable::new(self.index);
-        println!("--------{:?}-------", value);
-        let const_for_variable = value.extract_value(builder);
-        builder.declare_var(var, value.kind().as_irtype());
-        builder.def_var(var, const_for_variable);
-        self.var.insert(name, (value.kind(), var));
-        self.index += 1;
-    }
-    pub fn get(&self, key: &str) -> Option<&(pnos_ast::TypesKind, Variable)> {
-        self.var.get(key)
-    }
 }
 pub fn variable_matcher(data: &pnos_ast::Variable, builder: &mut BuilderWrapper) {
     match data {
@@ -67,21 +55,6 @@ pub fn variable_matcher(data: &pnos_ast::Variable, builder: &mut BuilderWrapper)
                 .var
                 .insert(name.to_string(), (*typekind, new_var));
             builder.var.index += 1;
-        }
-        pnos_ast::Variable::FromOld(new, old) => {
-            todo!()
-            //     println!("{}", new);
-            //     println!("{:?}----------------------", builder.var);
-            //     let Some(var) = builder.var.get(old) else {
-            //         todo!()
-            //     };
-            //     let const_for_variale = builder.builder.use_var(var.1);
-            //     let new_var = Variable::new(builder.var.index);
-            //     builder.builder.declare_var(new_var, var.0.as_irtype());
-            //     builder.builder.def_var(new_var, const_for_variale);
-            //     builder.var.var.insert(new.to_string(), (var.0, new_var));
-            //     builder.var.index += 1;
-            //     println!("{:?}----------------------", builder.var);
         }
     }
 }

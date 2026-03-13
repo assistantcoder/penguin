@@ -51,7 +51,6 @@ pub enum TypesKind {
 #[derive(Debug, PartialEq)]
 pub enum Variable {
     Declare(String, TypesKind, AllowAsign),
-    FromOld(String, AllowAsign),
 }
 impl Types {
     pub fn kind(&self) -> TypesKind {

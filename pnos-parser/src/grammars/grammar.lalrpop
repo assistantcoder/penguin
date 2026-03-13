@@ -31,7 +31,6 @@ AllowAsign: AllowAsign = {
 }
 Var: Variable = {
     <t:Types> <n:IDEN> "=" <a:AllowAsign> ";" => Variable::Declare(n.to_string(),t,a),
-    <n:IDEN> "=" <a:AllowAsign> ";" => Variable::FromOld(n.to_string(),a)
 }
 
 Types: TypesKind = {
