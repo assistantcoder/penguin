@@ -1,4 +1,4 @@
-use crate::function::BuilderWrapper;
+use crate::{calc::match_calc, function::BuilderWrapper};
 use cranelift_codegen::{
     entity::EntityRef,
     ir::{InstBuilder, Value, types},
@@ -57,11 +57,30 @@ impl VariablesLeader {
 }
 pub fn variable_matcher(data: &pnos_ast::Variable, builder: &mut BuilderWrapper) {
     match data {
-        pnos_ast::Variable::Declare(name, pnos_ast::AllowAsign::Value(valuet)) => {
-            builder
-                .var
-                .new(name.to_string(), valuet.clone(), &mut builder.builder)
-        }
+        pnos_ast::Variable::Declare(
+            name,
+            pnos_ast::AllowAsign::CalcAst(node /*pnos_ast::CalculateAst::Type(valuet)*/),
+        ) => match node {
+            pnos_ast::CalculateAst::Type(valuet) => {
+                builder
+                    .var
+                    .new(name.to_string(), valuet.clone(), &mut builder.builder)
+            }
+            pnos_ast::CalculateAst::ExprBinary { .. } => {
+                let var = Variable::new(builder.var.index);
+                builder
+                    .builder
+                    .declare_var(var, pnos_ast::TypesKind::Int.as_irtype());
+                let analyzed_calcast = match_calc(node.clone(), &mut builder.builder);
+                builder.builder.def_var(var, analyzed_calcast);
+                builder
+                    .var
+                    .var
+                    .insert(name.clone(), (pnos_ast::TypesKind::Int, var));
+                builder.var.index += 1;
+                println!("{:?}----------------------", builder.var);
+            }
+        },
         pnos_ast::Variable::FromOld(new, pnos_ast::AllowAsign::Variable(old)) => {
             println!("{}", new);
             println!("{:?}----------------------", builder.var);

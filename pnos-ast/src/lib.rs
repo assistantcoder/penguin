@@ -14,19 +14,19 @@ pub enum SyntaxDefiner {
     ReturnKeyword(AllowAsign),
 }
 //This section for calculate and operations
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Clone, Copy)]
 pub enum Oprators {
     Add,
     Sub,
     Div,
     Mul,
 }
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Clone)]
 pub enum CalculateAst {
-    Number(i64),
+    Type(Types),
     ExprBinary {
-        left: Box<CalculateAst>,
         op: Oprators,
+        left: Box<CalculateAst>,
         right: Box<CalculateAst>,
     },
 }
@@ -34,7 +34,7 @@ pub enum CalculateAst {
 #[derive(Debug, PartialEq)]
 pub enum AllowAsign {
     Variable(String),
-    Value(Types),
+    CalcAst(CalculateAst),
     None,
 }
 
@@ -64,7 +64,18 @@ impl Types {
         }
     }
 }
-
+/*pub trait CalcToValue {
+    fn extract_ast_type(self) -> AllowAsign;
+}
+impl AllowAsign for calc_to_value {
+    pub fn extract_ast_type(self) -> AllowAsign {
+        if let AllowAsign::CalcAst(CalculateAst::Type(v)) = self {
+            AllowAsign::Value(v)
+        } else {
+            self
+        }
+    }
+}*/
 //========functions sction==============
 #[derive(Debug)]
 pub enum Function {

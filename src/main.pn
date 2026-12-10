@@ -1,0 +1,4 @@
+int main() {
+	int calc = 5*5*(2 - -4);
+	return calc;
+}

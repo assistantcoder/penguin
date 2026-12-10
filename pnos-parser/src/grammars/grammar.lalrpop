@@ -27,7 +27,7 @@ SyntaxDefiner: SyntaxDefiner = {
 //=========variable module===============
 AllowAsign: AllowAsign = {
     <IDEN> => AllowAsign::Variable(<>.to_string()),
-    <Val> => AllowAsign::Value(<>),
+    <Calc> => AllowAsign::CalcAst(<>)
 }
 Var: Variable = {
     <t:Types> <n:IDEN> "=" <a:AllowAsign> ";" => Variable::Declare(n.to_string(),a),
@@ -40,10 +40,11 @@ Types: TypesKind = {
     "bool" => TypesKind::Bool,
 }
 Val: Types = {
-     "true" => Types::Bool(true),
-     "false" => Types::Bool(false),
-     <v:INT_LIT> => Types::Int(v.parse::<i64>().unwrap()),
-     <v:FLOAT_LIT> => Types::Float(v.parse::<f64>().unwrap()),}
+    "true" => Types::Bool(true),
+    "false" => Types::Bool(false),
+    <v:INT_LIT> => Types::Int(v.parse::<i64>().unwrap()),
+    <v:FLOAT_LIT> => Types::Float(v.parse::<f64>().unwrap()),
+}
 
 //========calculator module==============
 
@@ -58,7 +59,7 @@ Factor: CalculateAst = {
     Term,
 }
 Term: CalculateAst = {
-    <n:INT_LIT> => CalculateAst::Number(n.parse().unwrap()),
+    <Val> => CalculateAst::Type(<>),
     "(" <e:Calc> ")" => e,
 }
 //========function module==============
