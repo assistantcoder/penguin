@@ -31,10 +31,11 @@ pub enum CalculateAst {
     },
 }
 //This section for variable, types and assignment
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Clone)]
 pub enum AllowAsign {
     Variable(String),
     CalcAst(CalculateAst),
+    Value(Types),
     None,
 }
 
@@ -64,18 +65,18 @@ impl Types {
         }
     }
 }
-/*pub trait CalcToValue {
-    fn extract_ast_type(self) -> AllowAsign;
+pub trait CalcToValue {
+    fn try_ast_type(&self) -> AllowAsign;
 }
-impl AllowAsign for calc_to_value {
-    pub fn extract_ast_type(self) -> AllowAsign {
+impl CalcToValue for AllowAsign {
+    fn try_ast_type(&self) -> AllowAsign {
         if let AllowAsign::CalcAst(CalculateAst::Type(v)) = self {
-            AllowAsign::Value(v)
+            AllowAsign::Value(v.clone())
         } else {
-            self
+            self.clone()
         }
     }
-}*/
+}
 //========functions sction==============
 #[derive(Debug)]
 pub enum Function {

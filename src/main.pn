@@ -1,5 +1,6 @@
 int main() {
 	int calc = 5*5*(2 - -4);
+	bool is_working = true;
 	return calc;
 }
 int say_hey(){

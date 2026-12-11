@@ -1,4 +1,4 @@
-use crate::{BuilderWrapper, variable};
+use crate::{BuilderWrapper, assign::assign_match, variable};
 use cranelift_codegen::ir::InstBuilder;
 use variable::AstTypes;
 pub fn match_next(builder: &mut BuilderWrapper, block: &pnos_ast::Block) {
@@ -14,7 +14,7 @@ pub fn match_next(builder: &mut BuilderWrapper, block: &pnos_ast::Block) {
             pnos_ast::SyntaxDefiner::ReturnKeyword(pnos_ast::AllowAsign::CalcAst(
                 pnos_ast::CalculateAst::Type(v),
             )) => {
-                is_returned = !is_returned;
+                is_returned = true;
                 let re = v.extract_value(&mut builder.builder);
                 builder.builder.ins().return_(&[re]);
             }
@@ -24,16 +24,9 @@ pub fn match_next(builder: &mut BuilderWrapper, block: &pnos_ast::Block) {
             }
             //define variable
             pnos_ast::SyntaxDefiner::Variable(v) => variable::variable_matcher(v, builder),
-            pnos_ast::SyntaxDefiner::ReturnKeyword(pnos_ast::AllowAsign::Variable(v)) => {
-                is_returned = !is_returned;
-                if let Some(var) = builder.var.get(v) {
-                    let re = builder.builder.use_var(var.1);
-                    builder.builder.ins().return_(&[re]);
-                }
-            }
-            pnos_ast::SyntaxDefiner::ReturnKeyword(pnos_ast::AllowAsign::CalcAst(v)) => {
-                is_returned = !is_returned;
-                let re = crate::calc::match_calc(v.clone(), &mut builder.builder);
+            pnos_ast::SyntaxDefiner::ReturnKeyword(data) => {
+                is_returned = true;
+                let re = assign_match(data, builder);
                 builder.builder.ins().return_(&[re]);
             }
         }
