@@ -14,24 +14,15 @@ fn exec(ast: pnos_ast::Void) -> AotCompiler {
     let mut compiler = AotCompiler::new().unwrap();
     let module = &mut compiler.module;
     match ast {
-        pnos_ast::Void::Function(pnos_ast::Function::Declare {
-            name,
-            parametrs,
-            return_type,
-            block,
-        }) => {
-            let func = pnos_ast::Function::Declare {
-                name,
-                parametrs,
-                return_type,
-                block,
+        pnos_ast::Void::Function(v) => {
+            for function in v {
+                let func = function.new(module);
+                let mut ctx = Context::for_function(func.1.clone());
+                println!("----------ir--------------");
+                println!("{:?}", func.1);
+                module.define_function(func.0, &mut ctx).unwrap();
+                module.clear_context(&mut ctx);
             }
-            .new(module);
-            let mut ctx = Context::for_function(func.1.clone());
-            println!("----------ir--------------");
-            println!("{:?}", func.1);
-            module.define_function(func.0, &mut ctx).unwrap();
-            module.clear_context(&mut ctx);
         }
     }
     /*

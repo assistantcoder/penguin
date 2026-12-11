@@ -20,8 +20,15 @@ impl MakeNewFunction for pnos_ast::Function {
             parametrs,
             return_type,
             block,
+            is_public,
         } = self;
-        let mut sig = Signature::new(CallConv::SystemV);
+        //for check pub and create profile
+        let profile = if *is_public || name == "main" {
+            (Linkage::Export, CallConv::SystemV)
+        } else {
+            (Linkage::Local, CallConv::Fast)
+        };
+        let mut sig = Signature::new(profile.1); //nearby
         if let Some(parametrs) = parametrs {
             for parametr in parametrs.values() {
                 sig.params.push(AbiParam::new(parametr.as_irtype()));
@@ -31,7 +38,7 @@ impl MakeNewFunction for pnos_ast::Function {
             sig.returns.push(AbiParam::new(rt.as_irtype()));
         }
         let func_id = module
-            .declare_function(name.as_str(), Linkage::Export, &sig)
+            .declare_function(name.as_str(), profile.0, &sig)
             .unwrap();
         let mut func = Function::with_name_signature(UserFuncName::user(0, func_id.as_u32()), sig);
         let mut fb_ctx = FunctionBuilderContext::new();

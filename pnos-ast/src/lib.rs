@@ -6,7 +6,7 @@ pub enum Block {
 }
 #[derive(Debug)]
 pub enum Void {
-    Function(Function),
+    Function(Vec<Function>),
 }
 #[derive(Debug)]
 pub enum SyntaxDefiner {
@@ -84,5 +84,6 @@ pub enum Function {
         parametrs: Option<HashMap<String, TypesKind>>,
         return_type: Option<TypesKind>,
         block: Block,
+        is_public: bool,
     },
 }

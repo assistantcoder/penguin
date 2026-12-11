@@ -5,7 +5,7 @@ match{
     "fun",
     "float","int","bool","void",
     "true","false",
-    "return",
+    "return","pub",
     "(",")",
     ",",":",
     "{","}",
@@ -15,7 +15,7 @@ match{
     r"[a-zA-Z_][a-zA-Z0-9$_]*" => IDEN
 }
 pub Void: Void = {
-    <Function> => Void::Function(<>),
+    <Function*> => Void::Function(<>),
 }
 Block: Block = {
     <SyntaxDefiner*> => Block::Declare(<>)
@@ -62,19 +62,23 @@ Term: CalculateAst = {
     <Val> => CalculateAst::Type(<>),
     "(" <e:Calc> ")" => e,
 }
+Pub: bool = {
+    "pub" => true
+}
 //========function module==============
 FuncReturnKeyWord: Option<TypesKind> = {
     <Types> => Some(<>),
     "void" => None
 }
 Function: Function = {
-    <r:FuncReturnKeyWord> <n:IDEN> "(" <p:Comma<Parametrs>> ")" "{" <b:Block> "}" => {
-    Function::Declare{
-    name:n.to_string(),
-    parametrs: Some(HashMap::from_iter(p)),
-    block: b,
-    return_type: r
-    }}
+    <v:Pub?> <r:FuncReturnKeyWord> <n:IDEN> "(" <p:Comma<Parametrs>> ")" "{" <b:Block> "}" => {
+        Function::Declare{
+            name:n.to_string(),
+            parametrs: Some(HashMap::from_iter(p)),
+            block: b,
+            return_type: r,
+            is_public: v.unwrap_or(false)
+        }}
 }
 Return: AllowAsign = {
     "return" <AllowAsign> ";" => <>,
