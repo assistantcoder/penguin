@@ -1,5 +1,6 @@
 use pnos_ast::*;
 use std::collections::HashMap;
+//use pnos_codegen::assign::EntryToAssign;
 grammar;
 match{
     "fun",
@@ -26,7 +27,7 @@ SyntaxDefiner: SyntaxDefiner = {
 }
 //=========variable module===============
 AllowAsign: AllowAsign = {
-    <Calc> => AllowAsign::Entry(Box::new(<>)),
+    <Calc> => <>,
 }
 Var: Variable = {
     <t:Types> <n:IDEN> "=" <a:AllowAsign> ";" => Variable::Declare(n.to_string(),a),

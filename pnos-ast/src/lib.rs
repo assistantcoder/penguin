@@ -21,19 +21,9 @@ pub enum Oprators {
     Div,
     Mul,
 }
-// #[derive(Debug, PartialEq, Clone)]
-// pub enum CalculateAst {
-//     Type(Types),
-//     ExprBinary {
-//         op: Oprators,
-//         left: Box<CalculateAst>,
-//         right: Box<CalculateAst>,
-//     },
-// }
 //This section for variable, types and assignment
 #[derive(Debug, PartialEq, Clone)]
 pub enum AllowAsign {
-    Entry(Box<AllowAsign>),
     Variable(String),
     CalcAst {
         op: Oprators,
