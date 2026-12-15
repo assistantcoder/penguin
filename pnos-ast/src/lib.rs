@@ -21,22 +21,28 @@ pub enum Oprators {
     Div,
     Mul,
 }
-#[derive(Debug, PartialEq, Clone)]
-pub enum CalculateAst {
-    Type(Types),
-    ExprBinary {
-        op: Oprators,
-        left: Box<CalculateAst>,
-        right: Box<CalculateAst>,
-    },
-}
+// #[derive(Debug, PartialEq, Clone)]
+// pub enum CalculateAst {
+//     Type(Types),
+//     ExprBinary {
+//         op: Oprators,
+//         left: Box<CalculateAst>,
+//         right: Box<CalculateAst>,
+//     },
+// }
 //This section for variable, types and assignment
 #[derive(Debug, PartialEq, Clone)]
 pub enum AllowAsign {
+    Entry(Box<AllowAsign>),
     Variable(String),
-    CalcAst(CalculateAst),
+    CalcAst {
+        op: Oprators,
+        left: Box<AllowAsign>,
+        right: Box<AllowAsign>,
+    },
     FunctionCall(String, Vec<AllowAsign>),
     Value(Types),
+    Neg(Box<AllowAsign>),
     None,
 }
 
@@ -66,18 +72,18 @@ impl Types {
         }
     }
 }
-pub trait CalcToValue {
-    fn try_ast_type(&self) -> AllowAsign;
-}
-impl CalcToValue for AllowAsign {
-    fn try_ast_type(&self) -> AllowAsign {
-        if let AllowAsign::CalcAst(CalculateAst::Type(v)) = self {
-            AllowAsign::Value(v.clone())
-        } else {
-            self.clone()
-        }
-    }
-}
+// pub trait CalcToValue {
+//     fn try_ast_type(&self) -> AllowAsign;
+// }
+// impl CalcToValue for AllowAsign {
+//     fn try_ast_type(&self) -> AllowAsign {
+//         if let AllowAsign::CalcAst(CalculateAst::Type(v)) = self {
+//             AllowAsign::Value(v.clone())
+//         } else {
+//             self.clone()
+//         }
+//     }
+// }
 //========functions sction==============
 #[derive(Debug)]
 pub enum Function {

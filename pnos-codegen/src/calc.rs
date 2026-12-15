@@ -1,47 +1,30 @@
 use cranelift_codegen::ir::{InstBuilder, Value};
 use cranelift_frontend::FunctionBuilder;
+use pnos_ast::AllowAsign;
 
 use crate::variable::AstTypes;
-/*enum CranliftCalcAst {
-    CranliftValue(Value),
-    ExprBinary {
-        op: pnos_ast::Oprators,
-        left: Box<CranliftCalcAst>,
-        right: Box<CranliftCalcAst>,
-    },
-}
-trait SwitchToCranliftCalcast {
-    fn switch(data: pnos_ast::CalculateAst);
-}
-impl SwitchToCranliftCalcast for pnos_ast::CalculateAst {
-    fn switch(data: pnos_ast::CalculateAst) {
-        let pnos_ast::CalculateAst::ExprBinary { op, left, right } = data else {
-            todo!()
-        };
-    }
-}*/
-pub fn match_calc(data: pnos_ast::CalculateAst, builder: &mut FunctionBuilder) -> Value {
+pub fn match_calc(data: pnos_ast::AllowAsign, builder: &mut FunctionBuilder) -> Value {
     // let pnos_ast::CalculateAst::ExprBinary { op, left, right } = data;
     println!("---------calcAst-------\n{:?}", data);
     // let mut two_values_found = (false, false);
     let mut two_values_value: (Option<Value>, Option<Value>) = (None, None);
     // let mut third_value: Option<Value> = None;
     match data {
-        pnos_ast::CalculateAst::ExprBinary { left, right, op } => {
+        pnos_ast::AllowAsign::CalcAst { left, right, op } => {
             match *left {
-                pnos_ast::CalculateAst::ExprBinary { .. } => {
+                pnos_ast::AllowAsign::Entry(Box<pnos_ast::AllowAsign::CalcAst { .. }>) => {
                     two_values_value.0 = Some(match_calc(*left, builder));
                 }
-                pnos_ast::CalculateAst::Type(v) => {
+                pnos_ast::AllowAsign::Value(v) => {
                     // two_values_found.0 = true;
                     two_values_value.0 = Some(v.extract_value(builder));
                 }
             }
             match *right {
-                pnos_ast::CalculateAst::ExprBinary { .. } => {
+                pnos_ast::AllowAsign::CalcAst { .. } => {
                     two_values_value.1 = Some(match_calc(*right, builder));
                 }
-                pnos_ast::CalculateAst::Type(v) => {
+                pnos_ast::AllowAsign::Value(v) => {
                     // two_values_found.1 = true;
                     two_values_value.1 = Some(v.extract_value(builder));
                 }
@@ -53,7 +36,7 @@ pub fn match_calc(data: pnos_ast::CalculateAst, builder: &mut FunctionBuilder) -
             //     todo!()
             // }
         }
-        pnos_ast::CalculateAst::Type(v) => v.extract_value(builder),
+        pnos_ast::AllowAsign::Value(v) => v.extract_value(builder),
     }
 }
 fn cranlift_calc(

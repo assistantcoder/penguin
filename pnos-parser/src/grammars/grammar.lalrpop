@@ -10,8 +10,8 @@ match{
     ",",":",
     "{","}",
     "+","-","*","/","=",";",
-    r#"-?[0-9]+\.[0-9]+"# => FLOAT_LIT,
-    r"-?[0-9]+" => INT_LIT,
+    r"[0-9]+\.[0-9]+" => FLOAT_LIT,
+    r"[0-9]+" => INT_LIT,
     r"[a-zA-Z_][a-zA-Z0-9$_]*" => IDEN
 }
 pub Void: Void = {
@@ -26,9 +26,7 @@ SyntaxDefiner: SyntaxDefiner = {
 }
 //=========variable module===============
 AllowAsign: AllowAsign = {
-    <IDEN> => AllowAsign::Variable(<>.to_string()),
-    <Calc> => AllowAsign::CalcAst(<>),
-    <n:IDEN> "(" <p:Comma<AllowAsign>>")" => AllowAsign::FunctionCall(n.to_string(),p)
+    <Calc> => AllowAsign::Entry(Box::new(<>)),
 }
 Var: Variable = {
     <t:Types> <n:IDEN> "=" <a:AllowAsign> ";" => Variable::Declare(n.to_string(),a),
@@ -49,19 +47,25 @@ Val: Types = {
 
 //========calculator module==============
 
-Calc: CalculateAst = {
-    <l:Calc> "+" <r:Factor> => CalculateAst::ExprBinary{left: Box::new(l), op: Oprators::Add, right: Box::new(r)},
-    <l:Calc> "-" <r:Factor> => CalculateAst::ExprBinary{left: Box::new(l), op: Oprators::Sub, right: Box::new(r)},
+Calc: AllowAsign = {
+    <l:Calc> "+" <r:Factor> => AllowAsign::CalcAst{left: Box::new(l), op: Oprators::Add, right: Box::new(r)},
+    <l:Calc> "-" <r:Factor> => AllowAsign::CalcAst{left: Box::new(l), op: Oprators::Sub, right: Box::new(r)},
     Factor,
 }
-Factor: CalculateAst = {
-    <l:Factor> "*" <r:Term> => CalculateAst::ExprBinary{left: Box::new(l), op: Oprators::Mul, right: Box::new(r)},
-    <l:Factor> "/" <r:Term> => CalculateAst::ExprBinary{left: Box::new(l), op: Oprators::Div, right: Box::new(r)},
+Factor: AllowAsign = {
+    <l:Factor> "*" <r:Term> => AllowAsign::CalcAst{left: Box::new(l), op: Oprators::Mul, right: Box::new(r)},
+    <l:Factor> "/" <r:Term> => AllowAsign::CalcAst{left: Box::new(l), op: Oprators::Div, right: Box::new(r)},
     Term,
 }
-Term: CalculateAst = {
-    <Val> => CalculateAst::Type(<>),
+Term: AllowAsign = {
+    <Val> => AllowAsign::Value(<>),
+    <n:IDEN> => AllowAsign::Variable(n.to_string()),
+    Call,
+    "-" <t:Term> => t,
     "(" <e:Calc> ")" => e,
+}
+Call: AllowAsign = {
+    <n:IDEN> "(" <p:Comma<AllowAsign>> ")" => AllowAsign::FunctionCall(n.to_string(), p),
 }
 Pub: bool = {
     "pub" => true
