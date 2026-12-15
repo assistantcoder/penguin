@@ -42,7 +42,7 @@ impl MakeNewFunction {
         let func_id = module
             .declare_function(name.as_str(), profile.0, &sig)
             .unwrap();
-        let mut func = Function::with_name_signature(UserFuncName::user(0, func_id.as_u32()), sig);
+        let func = Function::with_name_signature(UserFuncName::user(0, func_id.as_u32()), sig);
         MakeNewFunction { func_id, func }
     }
     pub fn fill(&mut self, block: &pnos_ast::Block, fn_list: &FunctionList) {

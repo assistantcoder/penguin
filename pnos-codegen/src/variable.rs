@@ -1,4 +1,4 @@
-use crate::{calc::match_calc, function::BuilderWrapper};
+use crate::{assign::assign_match, function::BuilderWrapper};
 use cranelift_codegen::{
     entity::EntityRef,
     ir::{InstBuilder, Value, types},
@@ -57,44 +57,31 @@ impl VariablesLeader {
 }
 pub fn variable_matcher(data: &pnos_ast::Variable, builder: &mut BuilderWrapper) {
     match data {
-        pnos_ast::Variable::Declare(
-            name,
-            pnos_ast::AllowAsign::CalcAst(node /*pnos_ast::CalculateAst::Type(valuet)*/),
-        ) => match node {
-            pnos_ast::CalculateAst::Type(valuet) => {
-                builder
-                    .var
-                    .new(name.to_string(), valuet.clone(), &mut builder.builder)
-            }
-            pnos_ast::CalculateAst::ExprBinary { .. } => {
-                let var = Variable::new(builder.var.index);
-                builder
-                    .builder
-                    .declare_var(var, pnos_ast::TypesKind::Int.as_irtype());
-                let analyzed_calcast = match_calc(node.clone(), &mut builder.builder);
-                builder.builder.def_var(var, analyzed_calcast);
-                builder
-                    .var
-                    .var
-                    .insert(name.clone(), (pnos_ast::TypesKind::Int, var));
-                builder.var.index += 1;
-                println!("{:?}----------------------", builder.var);
-            }
-        },
-        pnos_ast::Variable::FromOld(new, pnos_ast::AllowAsign::Variable(old)) => {
-            println!("{}", new);
-            println!("{:?}----------------------", builder.var);
-            let Some(var) = builder.var.get(old) else {
-                todo!()
-            };
-            let const_for_variale = builder.builder.use_var(var.1);
+        pnos_ast::Variable::Declare(name, typekind, node) => {
+            let value_for_variable = assign_match(node, builder);
             let new_var = Variable::new(builder.var.index);
-            builder.builder.declare_var(new_var, var.0.as_irtype());
-            builder.builder.def_var(new_var, const_for_variale);
-            builder.var.var.insert(new.to_string(), (var.0, new_var));
+            builder.builder.declare_var(new_var, typekind.as_irtype());
+            builder.builder.def_var(new_var, value_for_variable);
+            builder
+                .var
+                .var
+                .insert(name.to_string(), (*typekind, new_var));
             builder.var.index += 1;
-            println!("{:?}----------------------", builder.var);
         }
-        _ => todo!(),
+        pnos_ast::Variable::FromOld(new, old) => {
+            todo!()
+            //     println!("{}", new);
+            //     println!("{:?}----------------------", builder.var);
+            //     let Some(var) = builder.var.get(old) else {
+            //         todo!()
+            //     };
+            //     let const_for_variale = builder.builder.use_var(var.1);
+            //     let new_var = Variable::new(builder.var.index);
+            //     builder.builder.declare_var(new_var, var.0.as_irtype());
+            //     builder.builder.def_var(new_var, const_for_variale);
+            //     builder.var.var.insert(new.to_string(), (var.0, new_var));
+            //     builder.var.index += 1;
+            //     println!("{:?}----------------------", builder.var);
+        }
     }
 }

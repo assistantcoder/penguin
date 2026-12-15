@@ -1,0 +1,7 @@
+int main() {
+	bool is_working = true;
+	return rand();
+}
+int rand(){
+	return 10
+}

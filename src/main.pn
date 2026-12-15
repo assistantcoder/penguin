@@ -1,7 +1,7 @@
 int main() {
 	bool is_working = true;
-	return say_hey() + 5;
+	return rand();
 }
-int say_hey(){
-	return 5+5;
+int rand(){
+	return 10;
 }

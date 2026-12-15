@@ -50,7 +50,7 @@ pub enum TypesKind {
 }
 #[derive(Debug, PartialEq)]
 pub enum Variable {
-    Declare(String, AllowAsign),
+    Declare(String, TypesKind, AllowAsign),
     FromOld(String, AllowAsign),
 }
 impl Types {

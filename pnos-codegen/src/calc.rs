@@ -1,9 +1,7 @@
+use crate::{assign::assign_match, function::BuilderWrapper, variable::AstTypes};
 use cranelift_codegen::ir::{InstBuilder, Value};
 use cranelift_frontend::FunctionBuilder;
-use pnos_ast::AllowAsign;
-
-use crate::variable::AstTypes;
-pub fn match_calc(data: pnos_ast::AllowAsign, builder: &mut FunctionBuilder) -> Value {
+pub fn match_calc(data: pnos_ast::AllowAsign, builder: &mut BuilderWrapper) -> Value {
     // let pnos_ast::CalculateAst::ExprBinary { op, left, right } = data;
     println!("---------calcAst-------\n{:?}", data);
     // let mut two_values_found = (false, false);
@@ -12,31 +10,26 @@ pub fn match_calc(data: pnos_ast::AllowAsign, builder: &mut FunctionBuilder) -> 
     match data {
         pnos_ast::AllowAsign::CalcAst { left, right, op } => {
             match *left {
-                pnos_ast::AllowAsign::Entry(Box<pnos_ast::AllowAsign::CalcAst { .. }>) => {
+                pnos_ast::AllowAsign::CalcAst { .. } => {
                     two_values_value.0 = Some(match_calc(*left, builder));
                 }
-                pnos_ast::AllowAsign::Value(v) => {
-                    // two_values_found.0 = true;
-                    two_values_value.0 = Some(v.extract_value(builder));
-                }
+                _ => two_values_value.0 = Some(assign_match(&*left, builder)),
+                //assign::assign_match(&left, builder),
             }
             match *right {
                 pnos_ast::AllowAsign::CalcAst { .. } => {
                     two_values_value.1 = Some(match_calc(*right, builder));
                 }
-                pnos_ast::AllowAsign::Value(v) => {
-                    // two_values_found.1 = true;
-                    two_values_value.1 = Some(v.extract_value(builder));
-                }
+                _ => two_values_value.1 = Some(assign_match(&*right, builder)),
             }
 
             // if two_values_found.0 && two_values_found.1 {
-            cranlift_calc(two_values_value, builder, op)
+            cranlift_calc(two_values_value, &mut builder.builder, op)
             // } else {
             //     todo!()
             // }
         }
-        pnos_ast::AllowAsign::Value(v) => v.extract_value(builder),
+        _ => todo!(),
     }
 }
 fn cranlift_calc(

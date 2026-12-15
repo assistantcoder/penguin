@@ -1,6 +1,5 @@
 use crate::{BuilderWrapper, assign::assign_match, variable};
 use cranelift_codegen::ir::InstBuilder;
-use variable::AstTypes;
 pub fn match_next(builder: &mut BuilderWrapper, block: &pnos_ast::Block) {
     let mut is_returned = false;
     let pnos_ast::Block::Declare(syntaxs) = block;
@@ -11,13 +10,6 @@ pub fn match_next(builder: &mut BuilderWrapper, block: &pnos_ast::Block) {
         }
         match rule {
             //define return keyword to run
-            pnos_ast::SyntaxDefiner::ReturnKeyword(pnos_ast::AllowAsign::CalcAst(
-                pnos_ast::CalculateAst::Type(v),
-            )) => {
-                is_returned = true;
-                let re = v.extract_value(&mut builder.builder);
-                builder.builder.ins().return_(&[re]);
-            }
             pnos_ast::SyntaxDefiner::ReturnKeyword(pnos_ast::AllowAsign::None) => {
                 is_returned = !is_returned;
                 builder.builder.ins().return_(&[]);

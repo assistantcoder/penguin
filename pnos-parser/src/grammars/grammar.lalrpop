@@ -30,7 +30,7 @@ AllowAsign: AllowAsign = {
     <Calc> => <>,
 }
 Var: Variable = {
-    <t:Types> <n:IDEN> "=" <a:AllowAsign> ";" => Variable::Declare(n.to_string(),a),
+    <t:Types> <n:IDEN> "=" <a:AllowAsign> ";" => Variable::Declare(n.to_string(),t,a),
     <n:IDEN> "=" <a:AllowAsign> ";" => Variable::FromOld(n.to_string(),a)
 }
 
@@ -62,7 +62,7 @@ Term: AllowAsign = {
     <Val> => AllowAsign::Value(<>),
     <n:IDEN> => AllowAsign::Variable(n.to_string()),
     Call,
-    "-" <t:Term> => t,
+    "-" <t:Term> => AllowAsign::Neg(Box::new(t)),
     "(" <e:Calc> ")" => e,
 }
 Call: AllowAsign = {
