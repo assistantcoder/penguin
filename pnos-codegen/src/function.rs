@@ -1,5 +1,5 @@
-use crate::FunctionList;
 use crate::variable::{self, TypesKind};
+use crate::{FunctionList, FunctionRefs};
 use cranelift_codegen::ir::{AbiParam, Function, Signature, UserFuncName};
 use cranelift_codegen::isa::CallConv;
 use cranelift_frontend::{FunctionBuilder, FunctionBuilderContext};
@@ -9,7 +9,7 @@ use pnos_ast;
 pub struct BuilderWrapper<'a> {
     pub builder: FunctionBuilder<'a>,
     pub var: variable::VariablesLeader,
-    pub fn_list: &'a FunctionList,
+    pub fn_list: &'a FunctionRefs,
 }
 pub struct MakeNewFunction {
     pub func_id: FuncId,
@@ -45,13 +45,30 @@ impl MakeNewFunction {
         let func = Function::with_name_signature(UserFuncName::user(0, func_id.as_u32()), sig);
         MakeNewFunction { func_id, func }
     }
-    pub fn fill(&mut self, block: &pnos_ast::Block, fn_list: &FunctionList) {
+    pub fn fill(
+        &mut self,
+        module: &mut ObjectModule,
+        block: &pnos_ast::Block,
+        fn_list: &FunctionList,
+    ) {
+        let fn_refs = FunctionRefs {
+            list: fn_list
+                .list
+                .iter()
+                .map(|(name, func_id)| {
+                    (
+                        name.clone(),
+                        module.declare_func_in_func(*func_id, &mut self.func),
+                    )
+                })
+                .collect(),
+        };
         let mut fb_ctx = FunctionBuilderContext::new();
         let kind_builder = FunctionBuilder::new(&mut self.func, &mut fb_ctx);
         let mut builder = BuilderWrapper {
             builder: kind_builder,
             var: variable::VariablesLeader::init(),
-            fn_list,
+            fn_list: &fn_refs,
         };
         crate::make_block(&mut builder, block);
         /////////

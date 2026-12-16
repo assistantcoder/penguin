@@ -8,12 +8,15 @@ mod helper;
 mod syntaxmatcher;
 mod variable;
 use block::make_block;
-use cranelift_codegen::{Context, ir::FuncRef};
-use cranelift_module::Module;
+use cranelift_codegen::Context;
+use cranelift_module::{FuncId, Module};
 use function::{BuilderWrapper, MakeNewFunction};
 use helper::AotCompiler;
 pub struct FunctionList {
-    list: HashMap<String, FuncRef>,
+    list: HashMap<String, FuncId>,
+}
+pub struct FunctionRefs {
+    list: HashMap<String, cranelift_codegen::ir::FuncRef>,
 }
 fn exec(ast: pnos_ast::Void) -> AotCompiler {
     let mut compiler = AotCompiler::new().unwrap();
@@ -26,7 +29,7 @@ fn exec(ast: pnos_ast::Void) -> AotCompiler {
             let functions = v
                 .iter()
                 .map(|function| {
-                    let mut func = MakeNewFunction::new(module, &function);
+                    let func = MakeNewFunction::new(module, &function);
                     let pnos_ast::Function::Declare {
                         name,
                         parametrs: _,
@@ -34,13 +37,12 @@ fn exec(ast: pnos_ast::Void) -> AotCompiler {
                         block,
                         is_public: _,
                     } = function;
-                    let fn_ref = module.declare_func_in_func(func.func_id, &mut func.func);
-                    fn_list.list.insert(name.clone(), fn_ref);
+                    fn_list.list.insert(name.clone(), func.func_id);
                     (block, func)
                 })
                 .collect::<Vec<_>>();
             for mut fill_func in functions {
-                fill_func.1.fill(fill_func.0, &fn_list);
+                fill_func.1.fill(module, fill_func.0, &fn_list);
                 let mut ctx = Context::for_function(fill_func.1.func.clone());
                 println!("----------ir--------------");
                 println!("{:?}", fill_func.1.func);
