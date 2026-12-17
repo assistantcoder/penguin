@@ -21,7 +21,6 @@ enum Commands {
 }
 fn main() {
     let cli = Cli::parse();
-    println!("{cli:?}");
     match cli.commands {
         Commands::Build { path, ir_emit } => collector::build(path, ir_emit),
         _ => todo!(),

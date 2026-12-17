@@ -11,7 +11,7 @@ pub enum Void {
 #[derive(Debug)]
 pub enum SyntaxDefiner {
     Variable(Variable),
-    ReturnKeyword(AllowAsign),
+    ReturnKeyword(AllowAssign),
 }
 //This section for calculate and operations
 #[derive(Debug, PartialEq, Clone, Copy)]
@@ -23,16 +23,16 @@ pub enum Oprators {
 }
 //This section for variable, types and assignment
 #[derive(Debug, PartialEq, Clone)]
-pub enum AllowAsign {
+pub enum AllowAssign {
     Variable(String),
     CalcAst {
         op: Oprators,
-        left: Box<AllowAsign>,
-        right: Box<AllowAsign>,
+        left: Box<AllowAssign>,
+        right: Box<AllowAssign>,
     },
-    FunctionCall(String, Vec<AllowAsign>),
+    FunctionCall(String, Vec<AllowAssign>),
     Value(Types),
-    Neg(Box<AllowAsign>),
+    Neg(Box<AllowAssign>),
     None,
 }
 
@@ -50,7 +50,7 @@ pub enum TypesKind {
 }
 #[derive(Debug, PartialEq)]
 pub enum Variable {
-    Declare(String, TypesKind, AllowAsign),
+    Declare(String, TypesKind, AllowAssign),
 }
 impl Types {
     pub fn kind(&self) -> TypesKind {
@@ -61,18 +61,6 @@ impl Types {
         }
     }
 }
-// pub trait CalcToValue {
-//     fn try_ast_type(&self) -> AllowAsign;
-// }
-// impl CalcToValue for AllowAsign {
-//     fn try_ast_type(&self) -> AllowAsign {
-//         if let AllowAsign::CalcAst(CalculateAst::Type(v)) = self {
-//             AllowAsign::Value(v.clone())
-//         } else {
-//             self.clone()
-//         }
-//     }
-// }
 //========functions sction==============
 #[derive(Debug)]
 pub enum Function {
