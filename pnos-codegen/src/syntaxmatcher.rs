@@ -9,7 +9,7 @@ pub fn match_next(builder: &mut BuilderWrapper, block: &pnos_ast::Block) {
         }
         match rule {
             //define return keyword to run
-            pnos_ast::SyntaxDefiner::ReturnKeyword(pnos_ast::AllowAsign::None) => {
+            pnos_ast::SyntaxDefiner::ReturnKeyword(pnos_ast::AllowAssign::None) => {
                 is_returned = !is_returned;
                 builder.builder.ins().return_(&[]);
             }

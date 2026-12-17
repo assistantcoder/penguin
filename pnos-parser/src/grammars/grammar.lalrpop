@@ -1,6 +1,5 @@
 use pnos_ast::*;
 use std::collections::HashMap;
-//use pnos_codegen::assign::EntryToAssign;
 grammar;
 match{
     "fun",
@@ -19,17 +18,17 @@ pub Void: Void = {
     <Function*> => Void::Function(<>),
 }
 Block: Block = {
-    <SyntaxDefiner*> => Block::Declare(<>)
+    <Statement*> => Block::Declare(<>)
 }
-SyntaxDefiner: SyntaxDefiner = {
-    <Var> ";" => SyntaxDefiner::Variable(<>),
+Statement: SyntaxDefiner = {
+    <VariableDeclaration> ";" => SyntaxDefiner::Variable(<>),
     <Return> ";"  => SyntaxDefiner::ReturnKeyword(<>),}
 //=========variable module===============
-AllowAsign: AllowAsign = {
+AllowAssign: AllowAssign = {
     <Calc> => <>,
 }
-Var: Variable = {
-    <t:Types> <n:IDEN> "=" <a:AllowAsign> => Variable::Declare(n.to_string(),t,a),
+VariableDeclaration: Variable = {
+    <t:Types> <n:IDEN> "=" <a:AllowAssign> => Variable::Declare(n.to_string(),t,a),
 }
 
 Types: TypesKind = {
@@ -37,7 +36,7 @@ Types: TypesKind = {
     "float" => TypesKind::Float,
     "bool" => TypesKind::Bool,
 }
-Val: Types = {
+Literal: Types = {
     "true" => Types::Bool(true),
     "false" => Types::Bool(false),
     <v:INT_LIT> => Types::Int(v.parse::<i64>().unwrap()),
@@ -46,36 +45,36 @@ Val: Types = {
 
 //========calculator module==============
 
-Calc: AllowAsign = {
-    <l:Calc> "+" <r:Factor> => AllowAsign::CalcAst{left: Box::new(l), op: Oprators::Add, right: Box::new(r)},
-    <l:Calc> "-" <r:Factor> => AllowAsign::CalcAst{left: Box::new(l), op: Oprators::Sub, right: Box::new(r)},
+Calc: AllowAssign = {
+    <l:Calc> "+" <r:Factor> => AllowAssign::CalcAst{left: Box::new(l), op: Oprators::Add, right: Box::new(r)},
+    <l:Calc> "-" <r:Factor> => AllowAssign::CalcAst{left: Box::new(l), op: Oprators::Sub, right: Box::new(r)},
     Factor,
 }
-Factor: AllowAsign = {
-    <l:Factor> "*" <r:Term> => AllowAsign::CalcAst{left: Box::new(l), op: Oprators::Mul, right: Box::new(r)},
-    <l:Factor> "/" <r:Term> => AllowAsign::CalcAst{left: Box::new(l), op: Oprators::Div, right: Box::new(r)},
+Factor: AllowAssign = {
+    <l:Factor> "*" <r:Term> => AllowAssign::CalcAst{left: Box::new(l), op: Oprators::Mul, right: Box::new(r)},
+    <l:Factor> "/" <r:Term> => AllowAssign::CalcAst{left: Box::new(l), op: Oprators::Div, right: Box::new(r)},
     Term,
 }
-Term: AllowAsign = {
-    <Val> => AllowAsign::Value(<>),
-    <n:IDEN> => AllowAsign::Variable(n.to_string()),
+Term: AllowAssign = {
+    <Literal> => AllowAssign::Value(<>),
+    <n:IDEN> => AllowAssign::Variable(n.to_string()),
     Call,
-    "-" <t:Term> => AllowAsign::Neg(Box::new(t)),
+    "-" <t:Term> => AllowAssign::Neg(Box::new(t)),
     "(" <e:Calc> ")" => e,
 }
-Call: AllowAsign = {
-    <n:IDEN> "(" <p:Comma<AllowAsign>> ")" => AllowAsign::FunctionCall(n.to_string(), p),
+Call: AllowAssign = {
+    <n:IDEN> "(" <p:Comma<AllowAssign>> ")" => AllowAssign::FunctionCall(n.to_string(), p),
 }
 Pub: bool = {
     "pub" => true
 }
 //========function module==============
-FuncReturnKeyWord: Option<TypesKind> = {
+FunctionReturnType: Option<TypesKind> = {
     <Types> => Some(<>),
     "void" => None
 }
 Function: Function = {
-    <v:Pub?> <r:FuncReturnKeyWord> <n:IDEN> "(" <p:Comma<Parametrs>> ")" "{" <b:Block> "}" => {
+    <v:Pub?> <r:FunctionReturnType> <n:IDEN> "(" <p:Comma<Parameters>> ")" "{" <b:Block> "}" => {
         Function::Declare{
             name:n.to_string(),
             parametrs: Some(HashMap::from_iter(p)),
@@ -84,11 +83,11 @@ Function: Function = {
             is_public: v.unwrap_or(false)
         }}
 }
-Return: AllowAsign = {
-    "return" <AllowAsign> => <>,
-    "return" => AllowAsign::None
+Return: AllowAssign = {
+    "return" <AllowAssign> => <>,
+    "return" => AllowAssign::None
 }
-Parametrs: (String,TypesKind) = {
+Parameters: (String,TypesKind) = {
     <i:IDEN> ":" <t:Types> => (i.to_string(),t)
 }
 Comma<T>: Vec<T> = {

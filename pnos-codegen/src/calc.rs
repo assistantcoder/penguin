@@ -1,32 +1,24 @@
 use crate::{assign::assign_match, function::BuilderWrapper};
 use cranelift_codegen::ir::{InstBuilder, Value};
 use cranelift_frontend::FunctionBuilder;
-pub fn match_calc(data: pnos_ast::AllowAsign, builder: &mut BuilderWrapper) -> Value {
-    // let pnos_ast::CalculateAst::ExprBinary { op, left, right } = data;
-    // let mut two_values_found = (false, false);
+pub fn match_calc(data: pnos_ast::AllowAssign, builder: &mut BuilderWrapper) -> Value {
     let mut two_values_value: (Option<Value>, Option<Value>) = (None, None);
-    // let mut third_value: Option<Value> = None;
     match data {
-        pnos_ast::AllowAsign::CalcAst { left, right, op } => {
+        pnos_ast::AllowAssign::CalcAst { left, right, op } => {
             match *left {
-                pnos_ast::AllowAsign::CalcAst { .. } => {
+                pnos_ast::AllowAssign::CalcAst { .. } => {
                     two_values_value.0 = Some(match_calc(*left, builder));
                 }
                 _ => two_values_value.0 = Some(assign_match(&*left, builder)),
-                //assign::assign_match(&left, builder),
             }
             match *right {
-                pnos_ast::AllowAsign::CalcAst { .. } => {
+                pnos_ast::AllowAssign::CalcAst { .. } => {
                     two_values_value.1 = Some(match_calc(*right, builder));
                 }
                 _ => two_values_value.1 = Some(assign_match(&*right, builder)),
             }
 
-            // if two_values_found.0 && two_values_found.1 {
             cranlift_calc(two_values_value, &mut builder.builder, op)
-            // } else {
-            //     todo!()
-            // }
         }
         _ => todo!(),
     }
