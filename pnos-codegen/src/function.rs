@@ -6,9 +6,6 @@ use cranelift_frontend::{FunctionBuilder, FunctionBuilderContext};
 use cranelift_module::{FuncId, Linkage, Module};
 use cranelift_object::ObjectModule;
 use pnos_ast;
-// pub trait MakeNewFunction {
-//     fn new(&self, module: &mut ObjectModule) -> (FuncId, Function);
-// }
 pub struct BuilderWrapper<'a> {
     pub builder: FunctionBuilder<'a>,
     pub var: variable::VariablesLeader,
@@ -18,7 +15,7 @@ pub struct MakeNewFunction {
     pub func_id: FuncId,
     pub func: Function,
 }
-impl MakeNewFunction /*for pnos_ast::Function*/ {
+impl MakeNewFunction {
     pub fn new(module: &mut ObjectModule, fn_ast: &pnos_ast::Function) -> MakeNewFunction {
         let pnos_ast::Function::Declare {
             name,
@@ -46,15 +43,6 @@ impl MakeNewFunction /*for pnos_ast::Function*/ {
             .declare_function(name.as_str(), profile.0, &sig)
             .unwrap();
         let mut func = Function::with_name_signature(UserFuncName::user(0, func_id.as_u32()), sig);
-        // let mut fb_ctx = FunctionBuilderContext::new();
-        // let kind_builder = FunctionBuilder::new(&mut func, &mut fb_ctx);
-        // let mut builder = BuilderWrapper {
-        //     builder: kind_builder,
-        //     var: variable::VariablesLeader::init(),
-        // };
-        // crate::make_block(&mut builder, &block);
-        // /////////
-        // builder.builder.finalize();
         MakeNewFunction { func_id, func }
     }
     pub fn fill(&mut self, block: &pnos_ast::Block, fn_list: &FunctionList) {

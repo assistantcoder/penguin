@@ -27,7 +27,8 @@ SyntaxDefiner: SyntaxDefiner = {
 //=========variable module===============
 AllowAsign: AllowAsign = {
     <IDEN> => AllowAsign::Variable(<>.to_string()),
-    <Calc> => AllowAsign::CalcAst(<>)
+    <Calc> => AllowAsign::CalcAst(<>),
+    <n:IDEN> "(" <p:Comma<AllowAsign>>")" => AllowAsign::FunctionCall(n.to_string(),p)
 }
 Var: Variable = {
     <t:Types> <n:IDEN> "=" <a:AllowAsign> ";" => Variable::Declare(n.to_string(),a),

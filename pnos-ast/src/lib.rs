@@ -35,6 +35,7 @@ pub enum CalculateAst {
 pub enum AllowAsign {
     Variable(String),
     CalcAst(CalculateAst),
+    FunctionCall(String, Vec<AllowAsign>),
     Value(Types),
     None,
 }
