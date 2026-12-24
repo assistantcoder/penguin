@@ -1,7 +1,7 @@
 int main() {
 	bool is_working = true;
 	bool new_status = is_working;
-	return rand()+++;
+	return rand()+ 5;
 }
 int rand(){
 	return 10;
