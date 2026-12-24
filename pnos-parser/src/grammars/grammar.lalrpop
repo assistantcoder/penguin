@@ -1,6 +1,11 @@
 use pnos_ast::*;
 use std::collections::HashMap;
-grammar;
+use lalrpop_util::ErrorRecovery;
+grammar<'err>(
+    errors: &'err mut Vec<
+        ErrorRecovery<usize,Token<'input>,&'static str>
+    >
+);
 match{
     "fun",
     "float","int","bool","void",
@@ -22,7 +27,12 @@ Block: Block = {
 }
 Statement: SyntaxDefiner = {
     <VariableDeclaration> ";" => SyntaxDefiner::Variable(<>),
-    <Return> ";"  => SyntaxDefiner::ReturnKeyword(<>),}
+    <Return> ";"  => SyntaxDefiner::ReturnKeyword(<>),
+    <!> => {
+        errors.push(<>);
+        SyntaxDefiner::Err
+    }
+}
 //=========variable module===============
 AllowAssign: AllowAssign = {
     <Calc> => <>,

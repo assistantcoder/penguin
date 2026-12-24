@@ -12,6 +12,7 @@ pub enum Void {
 pub enum SyntaxDefiner {
     Variable(Variable),
     ReturnKeyword(AllowAssign),
+    Err,
 }
 //This section for calculate and operations
 #[derive(Debug, PartialEq, Clone, Copy)]

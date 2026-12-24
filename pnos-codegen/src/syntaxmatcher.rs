@@ -20,6 +20,7 @@ pub fn match_next(builder: &mut BuilderWrapper, block: &pnos_ast::Block) {
                 let re = assign_match(data, builder);
                 builder.builder.ins().return_(&[re]);
             }
+            _ => {}
         }
     }
 

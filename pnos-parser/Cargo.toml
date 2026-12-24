@@ -6,6 +6,6 @@ edition = "2024"
 [dependencies]
 lalrpop-util = { version = "0.22.1", features = ["lexer"] }
 pnos-ast = {path = "../pnos-ast"}
-
+pnos-error = {path = "../pnos-error"}
 [build-dependencies]
 lalrpop = "0.22.1"

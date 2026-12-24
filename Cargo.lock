@@ -634,12 +634,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "pnos-error"
+version = "0.1.0"
+
+[[package]]
 name = "pnos-parser"
 version = "0.1.0"
 dependencies = [
  "lalrpop",
  "lalrpop-util",
  "pnos-ast",
+ "pnos-error",
 ]
 
 [[package]]
