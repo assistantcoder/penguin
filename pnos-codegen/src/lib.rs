@@ -17,6 +17,7 @@ pub struct FunctionList {
 }
 pub struct FunctionRefs {
     list: HashMap<String, cranelift_codegen::ir::FuncRef>,
+    // parametrs: Option<(HashMap<String, usize>, Vec<pnos_ast::TypesKind>)>,
 }
 fn exec(ast: pnos_ast::Void) -> (AotCompiler, String) {
     let mut compiler = AotCompiler::new().unwrap();
@@ -43,7 +44,8 @@ fn exec(ast: pnos_ast::Void) -> (AotCompiler, String) {
                 })
                 .collect::<Vec<_>>();
             for mut fill_func in functions {
-                fill_func.1.fill(module, fill_func.0, &fn_list);
+                let fn_params = fill_func.1.parametrs.clone();
+                fill_func.1.fill(module, fill_func.0, &fn_list, fn_params);
                 let mut ctx = Context::for_function(fill_func.1.func.clone());
                 ir.push_str(format!("{:#?}", fill_func.1.func).as_str());
                 module

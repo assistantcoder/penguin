@@ -5,5 +5,5 @@ int main() {
 	return rand(hi, true);
 }
 int rand(first: int, second: bool){
-	return 10;
+	return first;
 }

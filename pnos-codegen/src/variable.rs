@@ -42,6 +42,34 @@ impl VariablesLeader {
             index: 0,
         }
     }
+    pub fn new(
+        &mut self,
+        name: &String,
+        typekind: pnos_ast::TypesKind,
+        node: &pnos_ast::AllowAssign,
+        builder: &mut BuilderWrapper,
+    ) {
+        let value_for_variable = assign_match(node, builder);
+        let new_var = Variable::new(builder.var.index);
+        builder.builder.declare_var(new_var, typekind.as_irtype());
+        builder.builder.def_var(new_var, value_for_variable);
+        self.var.insert(name.to_string(), (typekind, new_var));
+        self.index += 1;
+    }
+    pub fn new_noassign(
+        &mut self,
+        name: &String,
+        typekind: pnos_ast::TypesKind,
+        value: Value,
+        builder: &mut FunctionBuilder,
+    ) {
+        let value_for_variable = value;
+        let new_var = Variable::new(self.index);
+        builder.declare_var(new_var, typekind.as_irtype());
+        builder.def_var(new_var, value_for_variable);
+        self.var.insert(name.to_string(), (typekind, new_var));
+        self.index += 1;
+    }
 }
 pub fn variable_matcher(data: &pnos_ast::Variable, builder: &mut BuilderWrapper) {
     match data {

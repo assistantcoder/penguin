@@ -6,6 +6,7 @@ use cranelift_frontend::{FunctionBuilder, FunctionBuilderContext};
 use cranelift_module::{FuncId, Linkage, Module};
 use cranelift_object::ObjectModule;
 use pnos_ast;
+use std::collections::HashMap;
 pub struct BuilderWrapper<'a> {
     pub builder: FunctionBuilder<'a>,
     pub var: variable::VariablesLeader,
@@ -14,6 +15,7 @@ pub struct BuilderWrapper<'a> {
 pub struct MakeNewFunction {
     pub func_id: FuncId,
     pub func: Function,
+    pub parametrs: Option<(HashMap<String, usize>, Vec<pnos_ast::TypesKind>)>,
 }
 impl MakeNewFunction {
     pub fn new(module: &mut ObjectModule, fn_ast: &pnos_ast::Function) -> MakeNewFunction {
@@ -32,9 +34,8 @@ impl MakeNewFunction {
         };
         let mut sig = Signature::new(profile.1); //nearby
         if let Some(parametrs) = parametrs {
-            parametrs.0.iter().for_each(|i| {
-                sig.params
-                    .push(AbiParam::new(parametrs.1[*i.1].as_irtype()));
+            parametrs.1.iter().for_each(|i| {
+                sig.params.push(AbiParam::new(i.as_irtype()));
             });
         }
         if let Some(rt) = return_type {
@@ -44,13 +45,18 @@ impl MakeNewFunction {
             .declare_function(name.as_str(), profile.0, &sig)
             .unwrap();
         let func = Function::with_name_signature(UserFuncName::user(0, func_id.as_u32()), sig);
-        MakeNewFunction { func_id, func }
+        MakeNewFunction {
+            func_id,
+            func,
+            parametrs: parametrs.clone(),
+        }
     }
     pub fn fill(
         &mut self,
         module: &mut ObjectModule,
         block: &pnos_ast::Block,
         fn_list: &FunctionList,
+        parametrs: Option<(HashMap<String, usize>, Vec<pnos_ast::TypesKind>)>,
     ) {
         let fn_refs = FunctionRefs {
             list: fn_list
@@ -63,6 +69,7 @@ impl MakeNewFunction {
                     )
                 })
                 .collect(),
+            // parametrs,
         };
         let mut fb_ctx = FunctionBuilderContext::new();
         let kind_builder = FunctionBuilder::new(&mut self.func, &mut fb_ctx);
@@ -71,7 +78,7 @@ impl MakeNewFunction {
             var: variable::VariablesLeader::init(),
             fn_list: &fn_refs,
         };
-        crate::make_block(&mut builder, block);
+        crate::make_block(&mut builder, block, parametrs);
         /////////
         builder.builder.finalize();
     }
