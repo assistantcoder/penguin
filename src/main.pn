@@ -1,8 +1,9 @@
 int main() {
 	bool is_working = true;
 	bool new_status = is_working;
-	return rand()+ 5;
+	fake hi = 5;
+	return void rand()____ ;
 }
 int rand(){
-	return 10;
+	return b10;
 }

@@ -8,15 +8,15 @@ struct Cli {
 
 #[derive(Subcommand, Debug)]
 enum Commands {
-    ///run all your penguinos scripts on .pnos files with no build need
+    ///run all your penguin scripts on .pn files with no build need
     Run { path: String },
-    ///build all your penguinos scripts on .pnos files
+    ///build all your penguin scripts on .pn files
     Build {
         path: String,
         #[arg(short, long)]
         ir_emit: bool,
     },
-    ///check all your penguinos scripts on .pnos files
+    ///check all your penguin scripts on .pn files
     Check { path: String },
 }
 fn main() {

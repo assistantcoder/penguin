@@ -8,20 +8,19 @@ pub fn parse(input: String) -> Void {
     let parse_engine = grammar::VoidParser::new();
     let output = parse_engine.parse(&mut errors, &input).unwrap();
     dbg!("{:#?}", &errors);
-    if !errors.is_empty() {
-        analyse_parse_error(&errors[0], &input);
-    }
+    errors
+        .iter()
+        .for_each(|err| analyse_parse_error(err, &input));
     output
 }
 fn analyse_parse_error(errors: PengunErr, input: &str) {
-    let offset = errors.dropped_tokens[0].0;
-    let position = pnos_error::get_position(input, offset);
-    let range = get_position(input, offset).1
-        ..get_position(
-            input,
-            errors.dropped_tokens[errors.dropped_tokens.len() - 1].0,
-        )
-        .1;
+    let lalrpop_util::ParseError::UnrecognizedToken { token, .. } = &errors.error else {
+        todo!()
+    };
+    let offset = token.0..token.2;
+    dbg!("{:#?}", &offset);
+    let position = pnos_error::get_position(input, offset.start);
+    let range = get_position(input, offset.start + 1).1..get_position(input, offset.end + 1).1;
     let error_data = pnos_error::ErrorData {
         line: position.0,
         range,
