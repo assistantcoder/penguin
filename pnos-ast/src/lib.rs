@@ -67,7 +67,7 @@ impl Types {
 pub enum Function {
     Declare {
         name: String,
-        parametrs: Option<HashMap<String, TypesKind>>,
+        parametrs: Option<(HashMap<String, usize>, Vec<TypesKind>)>,
         return_type: Option<TypesKind>,
         block: Block,
         is_public: bool,

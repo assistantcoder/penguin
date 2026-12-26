@@ -1,9 +1,9 @@
 int main() {
 	bool is_working = true;
 	bool new_status = is_working;
-	fake hi = 5;
-	return void rand()____ ;
+	int hi = 5;
+	return rand(hi, true);
 }
-int rand(){
-	return b10;
+int rand(first: int, second: bool){
+	return 10;
 }

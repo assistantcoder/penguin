@@ -7,6 +7,7 @@ pub fn parse(input: String) -> Void {
     let mut errors: Vec<ErrorRecovery<usize, grammar::Token, &'static str>> = Vec::new();
     let parse_engine = grammar::VoidParser::new();
     let output = parse_engine.parse(&mut errors, &input).unwrap();
+    dbg!(":#?", &output);
     dbg!("{:#?}", &errors);
     errors
         .iter()

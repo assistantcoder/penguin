@@ -32,9 +32,10 @@ impl MakeNewFunction {
         };
         let mut sig = Signature::new(profile.1); //nearby
         if let Some(parametrs) = parametrs {
-            for parametr in parametrs.values() {
-                sig.params.push(AbiParam::new(parametr.as_irtype()));
-            }
+            parametrs.0.iter().for_each(|i| {
+                sig.params
+                    .push(AbiParam::new(parametrs.1[*i.1].as_irtype()));
+            });
         }
         if let Some(rt) = return_type {
             sig.returns.push(AbiParam::new(rt.as_irtype()));

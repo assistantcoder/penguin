@@ -85,9 +85,22 @@ FunctionReturnType: Option<TypesKind> = {
 }
 Function: Function = {
     <v:Pub?> <r:FunctionReturnType> <n:IDEN> "(" <p:Comma<Parameters>> ")" "{" <b:Block> "}" => {
+        let final_p = p
+        .iter()
+        .enumerate()
+        .map(|(count, val)| {
+            (val.0.to_string(), count)
+        })
+        .collect::<HashMap<String, usize>>();
+        let types_list = p
+        .iter()
+        .map(|val| {
+            val.1
+        })
+        .collect();
         Function::Declare{
             name:n.to_string(),
-            parametrs: Some(HashMap::from_iter(p)),
+            parametrs: Some((final_p, types_list)),
             block: b,
             return_type: r,
             is_public: v.unwrap_or(false)
