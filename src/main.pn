@@ -1,6 +1,7 @@
 int main() {
 	bool is_working = true;
 	bool new_status = is_working;
+	float num = 3.14 / 13.12;
 	int hi = 5;
 	return rand(hi, true);
 }

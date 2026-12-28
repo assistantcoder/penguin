@@ -1,5 +1,3 @@
-use std::{any::Any, collections::HashMap};
-
 use clap::{Parser, Subcommand};
 mod collector;
 #[derive(Parser, Debug)]
@@ -25,6 +23,7 @@ fn main() {
     let cli = Cli::parse();
     match cli.commands {
         Commands::Build { path, ir_emit } => collector::build(path, ir_emit),
+        Commands::Check { path } => collector::check(path),
         _ => todo!(),
     }
 }

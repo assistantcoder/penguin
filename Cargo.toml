@@ -7,4 +7,5 @@ edition = "2024"
 clap = { version = "4.4", features = ["derive"] }
 pnos-parser = {path = "./pnos-parser"}
 pnos-codegen = {path = "./pnos-codegen"}
+pnos-check = {path = "./pnos-check"}
 colored_text = "0.6.0"

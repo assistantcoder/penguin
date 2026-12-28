@@ -18,7 +18,7 @@ pub fn match_next(builder: &mut BuilderWrapper, block: &pnos_ast::Block) {
             pnos_ast::SyntaxDefiner::ReturnKeyword(data) => {
                 is_returned = true;
                 let re = assign_match(data, builder);
-                builder.builder.ins().return_(&[re]);
+                builder.builder.ins().return_(&[re.0]);
             }
             _ => {}
         }
