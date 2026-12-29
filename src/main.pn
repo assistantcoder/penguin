@@ -1,10 +1,4 @@
 int main() {
-	bool is_working = true;
-	bool new_status = is_working;
-	float num = 3.14 / 13.12;
-	int hi = 5;
-	return rand(hi, true);
-}
-int rand(first: int, second: bool){
-	return first;
+	int age = 3;
+	return gg;
 }

@@ -13,7 +13,7 @@ pub fn match_calc(
     let two = assign_match(&*right, builder);
     two_values_value.0 = Some(one.0);
     two_values_value.1 = Some(two.0);
-    let final_type = if one.1 == pnos_ast::TypesKind::Float || two.1 == pnos_ast::TypesKind::Float {
+    let final_type = if one.1 == pnos_ast::TypesKind::Float && two.1 == pnos_ast::TypesKind::Float {
         pnos_ast::TypesKind::Float
     } else {
         pnos_ast::TypesKind::Float
