@@ -113,8 +113,6 @@ fn assign_type_extractor(
         AllowAssign::Value(v) => Some(v.kind()),
         &AllowAssign::Variable(v) => {
             let var = var_list.get(v);
-            /* dbg!("{:?}", &var);
-            Some(*var.expect("unexist variable")) */
             if var.is_some() {
                 Some(*var.unwrap())
             } else {
@@ -122,7 +120,22 @@ fn assign_type_extractor(
                 None
             }
         }
-        AllowAssign::CalcAst { op, left, right } => todo!(),
+        AllowAssign::CalcAst { left, right, .. } => {
+            if let Some(left) = assign_type_extractor(&*left, fn_list, var_list, final_type)
+                && let Some(right) = assign_type_extractor(&*right, fn_list, var_list, final_type)
+            {
+                if left == right
+                    && (left == pnos_ast::TypesKind::Int || left == pnos_ast::TypesKind::Float)
+                {
+                    Some(left)
+                } else {
+                    dbg!("the calculation exprision has incompatible or un calculatable types");
+                    None
+                }
+            } else {
+                None
+            }
+        }
         AllowAssign::FunctionCall(name, _) => {
             let func = fn_list.get(name);
             if let Some(maybe_value_type) = func {
