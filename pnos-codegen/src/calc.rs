@@ -16,7 +16,7 @@ pub fn match_calc(
     let final_type = if one.1 == pnos_ast::TypesKind::Float && two.1 == pnos_ast::TypesKind::Float {
         pnos_ast::TypesKind::Float
     } else {
-        pnos_ast::TypesKind::Float
+        pnos_ast::TypesKind::Int
     };
     (
         cranlift_calc(two_values_value, &mut builder.builder, op, final_type),

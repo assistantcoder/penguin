@@ -95,9 +95,7 @@ fn syntax_matcher(
                     assign_type_extractor(&assigned, fn_list, None, var_list, name)
                     && expected_tyoe == return_type
                 {
-                    if expected_tyoe == return_type {
-                        var_list.insert(name.to_string(), expected_tyoe);
-                    } else {
+                    if expected_tyoe != return_type {
                         dbg!("unmatched types");
                     }
                 } else {
