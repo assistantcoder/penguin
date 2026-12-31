@@ -1,9 +1,8 @@
 int main() {
 	int age = 3;
-	bye();
-	bad_func();
+	bye(23);
 	return age;
 }
-void bye(){
+void bye(first: bool){
 	int rt = 25;
 }

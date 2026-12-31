@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use pnos_ast::AllowAssign;
+use pnos_ast::{AllowAssign, TypesKind};
 
 #[derive(Debug)]
 struct FnProfile {
@@ -105,10 +105,11 @@ fn syntax_matcher(
                 dbg!("can't return a value in void function");
             }
         }
-        pnos_ast::SyntaxDefiner::UnAssignCall(name, _) => {
+        pnos_ast::SyntaxDefiner::UnAssignCall(name, params) => {
             let func = fn_list.get(name);
-            if let Some(FnProfile { return_type, .. }) = func {
-                if return_type.is_some() {
+            if let Some(profile) = func {
+                function_params_compare(&profile.parametrs, params, fn_list, var_list, name);
+                if profile.return_type.is_some() {
                     dbg!("you use a return function without an assignable rule");
                 }
             } else {
@@ -153,9 +154,16 @@ fn assign_type_extractor(
                 None
             }
         }
-        AllowAssign::FunctionCall(name, _) => {
+        AllowAssign::FunctionCall(name, params) => {
             let func = fn_list.get(name);
             if let Some(maybe_value_type) = func {
+                function_params_compare(
+                    &maybe_value_type.parametrs,
+                    params,
+                    fn_list,
+                    var_list,
+                    name,
+                );
                 if let Some(value_type) = maybe_value_type.return_type {
                     Some(value_type)
                 } else {
@@ -169,5 +177,25 @@ fn assign_type_extractor(
         }
         AllowAssign::Neg(v) => assign_type_extractor(v, fn_list, final_type, var_list, name),
         AllowAssign::None => None,
+    }
+}
+fn function_params_compare(
+    expected: &Option<Vec<TypesKind>>,
+    params: &Vec<AllowAssign>,
+    fn_list: &HashMap<String, FnProfile>,
+    var_list: &mut HashMap<String, pnos_ast::TypesKind>,
+    name: &String,
+) {
+    if let Some(expected_params) = expected {
+        expected_params.iter().enumerate().for_each(|item| {
+            if let Some(extracted_type) =
+                assign_type_extractor(&params[item.0], fn_list, None, var_list, name)
+                && extracted_type != *item.1
+            {
+                dbg!(format!("unmatched parametr number {}", &item.0));
+            } else {
+                dbg!("something wrong");
+            }
+        });
     }
 }
