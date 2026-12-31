@@ -1,4 +1,9 @@
 int main() {
 	int age = 3;
-	return gg;
+	bye();
+	bad_func();
+	return age;
+}
+void bye(){
+	int rt = 25;
 }

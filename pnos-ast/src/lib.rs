@@ -12,6 +12,7 @@ pub enum Void {
 pub enum SyntaxDefiner {
     Variable(Variable),
     ReturnKeyword(AllowAssign),
+    UnAssignCall(String, Vec<AllowAssign>),
     Err,
 }
 //This section for calculate and operations

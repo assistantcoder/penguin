@@ -10,6 +10,7 @@ pub fn parse(input: String) -> Void {
     errors
         .iter()
         .for_each(|err| analyse_parse_error(err, &input));
+    dbg!("{:#?}", &output);
     output
 }
 fn analyse_parse_error(errors: PengunErr, input: &str) {

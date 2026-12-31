@@ -3,20 +3,27 @@ use std::collections::HashMap;
 use pnos_ast::AllowAssign;
 
 #[derive(Debug)]
-pub struct FnProfile {
-    pub parametrs: Option<Vec<pnos_ast::TypesKind>>,
-    pub return_type: Option<pnos_ast::TypesKind>,
+struct FnProfile {
+    parametrs: Option<Vec<pnos_ast::TypesKind>>,
+    return_type: Option<pnos_ast::TypesKind>,
 }
 pub fn check_entry(void: pnos_ast::Void) {
     let mut fn_list: HashMap<String, FnProfile> = HashMap::new();
+    let mut var_list: HashMap<String, HashMap<String, pnos_ast::TypesKind>> = HashMap::new();
     match void {
         pnos_ast::Void::Function(v) => {
             v.iter().for_each(|function| {
-                let mut var_list: HashMap<String, pnos_ast::TypesKind> = HashMap::new();
                 extract_functions(function, &mut fn_list, &mut var_list);
+            });
+            v.iter().for_each(|function| {
                 let pnos_ast::Function::Declare { block, name, .. } = function;
-                syntax_matcher(block, &fn_list, &mut var_list, name);
-                dbg!("{:#?}", var_list);
+                syntax_matcher(
+                    block,
+                    &mut fn_list,
+                    &mut var_list.get_mut(name).unwrap(),
+                    name,
+                );
+                dbg!("{:#?}", &var_list);
             });
         }
     }
@@ -25,7 +32,7 @@ pub fn check_entry(void: pnos_ast::Void) {
 fn extract_functions(
     functions: &pnos_ast::Function,
     fn_list: &mut HashMap<String, FnProfile>,
-    var_list: &mut HashMap<String, pnos_ast::TypesKind>,
+    var_list: &mut HashMap<String, HashMap<String, pnos_ast::TypesKind>>,
 ) {
     let pnos_ast::Function::Declare {
         name,
@@ -34,6 +41,16 @@ fn extract_functions(
         block: _,
         is_public: _,
     } = functions;
+    let var_container = if let Some(params) = parametrs {
+        params
+            .0
+            .iter()
+            .map(|item| (item.0.to_string(), params.1[item.1.clone()]))
+            .collect::<HashMap<String, pnos_ast::TypesKind>>()
+    } else {
+        HashMap::new()
+    };
+    var_list.insert(name.to_string(), var_container);
     fn_list.insert(
         name.to_string(),
         FnProfile {
@@ -45,11 +62,6 @@ fn extract_functions(
             return_type: *return_type,
         },
     );
-    if let Some(params) = parametrs {
-        params.0.iter().for_each(|item| {
-            var_list.insert(item.0.to_string(), params.1[item.1.clone()]);
-        });
-    }
 }
 
 //section of matchers
@@ -67,7 +79,8 @@ fn syntax_matcher(
             var_type,
             assigned,
         )) => {
-            if let Some(expected_tyoe) = assign_type_extractor(assigned, fn_list, var_list, None)
+            if let Some(expected_tyoe) =
+                assign_type_extractor(assigned, fn_list, None, var_list, name)
                 && expected_tyoe == *var_type
             {
                 var_list.insert(name.to_string(), *var_type);
@@ -76,17 +89,13 @@ fn syntax_matcher(
             }
         }
         pnos_ast::SyntaxDefiner::ReturnKeyword(assigned) => {
-            let fn_profile = fn_list.get(name);
-            let FnProfile {
-                parametrs: _,
-                return_type,
-            } = fn_profile.unwrap();
-            if let Some(return_type) = return_type {
+            let fn_profile = fn_list.get(name).unwrap();
+            if let Some(return_type) = fn_profile.return_type {
                 if let Some(expected_tyoe) =
-                    assign_type_extractor(&assigned, fn_list, var_list, None)
-                    && expected_tyoe == *return_type
+                    assign_type_extractor(&assigned, fn_list, None, var_list, name)
+                    && expected_tyoe == return_type
                 {
-                    if expected_tyoe == *return_type {
+                    if expected_tyoe == return_type {
                         var_list.insert(name.to_string(), expected_tyoe);
                     } else {
                         dbg!("unmatched types");
@@ -98,16 +107,25 @@ fn syntax_matcher(
                 dbg!("can't return a value in void function");
             }
         }
-
+        pnos_ast::SyntaxDefiner::UnAssignCall(name, _) => {
+            let func = fn_list.get(name);
+            if let Some(FnProfile { return_type, .. }) = func {
+                if return_type.is_some() {
+                    dbg!("you use a return function without an assignable rule");
+                }
+            } else {
+                dbg!("unexist function");
+            }
+        }
         _ => {}
     });
 }
-
 fn assign_type_extractor(
     assigned: &pnos_ast::AllowAssign,
     fn_list: &HashMap<String, FnProfile>,
-    var_list: &mut HashMap<String, pnos_ast::TypesKind>,
     final_type: Option<pnos_ast::TypesKind>,
+    var_list: &mut HashMap<String, pnos_ast::TypesKind>,
+    name: &String,
 ) -> Option<pnos_ast::TypesKind> {
     match &assigned {
         AllowAssign::Value(v) => Some(v.kind()),
@@ -121,8 +139,9 @@ fn assign_type_extractor(
             }
         }
         AllowAssign::CalcAst { left, right, .. } => {
-            if let Some(left) = assign_type_extractor(&*left, fn_list, var_list, final_type)
-                && let Some(right) = assign_type_extractor(&*right, fn_list, var_list, final_type)
+            if let Some(left) = assign_type_extractor(&*left, fn_list, final_type, var_list, name)
+                && let Some(right) =
+                    assign_type_extractor(&*right, fn_list, final_type, var_list, name)
             {
                 if left == right
                     && (left == pnos_ast::TypesKind::Int || left == pnos_ast::TypesKind::Float)
@@ -142,13 +161,15 @@ fn assign_type_extractor(
                 if let Some(value_type) = maybe_value_type.return_type {
                     Some(value_type)
                 } else {
+                    dbg!("you use a non-return function assignable rule");
                     None
                 }
             } else {
+                dbg!("unexist function");
                 None
             }
         }
-        AllowAssign::Neg(v) => assign_type_extractor(v, fn_list, var_list, final_type),
+        AllowAssign::Neg(v) => assign_type_extractor(v, fn_list, final_type, var_list, name),
         AllowAssign::None => None,
     }
 }

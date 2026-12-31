@@ -28,10 +28,14 @@ Block: Block = {
 Statement: SyntaxDefiner = {
     <VariableDeclaration> ";" => SyntaxDefiner::Variable(<>),
     <Return> ";"  => SyntaxDefiner::ReturnKeyword(<>),
+    <UnAssignCall> ";" => <>,
     <!> => {
         errors.push(<>);
         SyntaxDefiner::Err
     }
+}
+UnAssignCall: SyntaxDefiner = {
+    <n:IDEN> "(" <p:Comma<AllowAssign>> ")" => SyntaxDefiner::UnAssignCall(n.to_string(), p),
 }
 //=========variable module===============
 AllowAssign: AllowAssign = {
